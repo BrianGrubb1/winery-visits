@@ -19,6 +19,14 @@ nav { position:sticky; top:0; z-index:2; background:#fff; border-bottom:1px soli
       display:flex; gap:8px; overflow-x:auto; font:14px Arial, sans-serif; }
 nav a { white-space:nowrap; color:var(--wine); text-decoration:none; padding:4px 10px; border:1px solid var(--line); border-radius:999px; }
 nav a:hover { background:var(--blush); }
+nav input { font:15px Arial, sans-serif; padding:5px 10px; border:1px solid var(--wine); border-radius:999px; min-width:230px; flex:0 0 auto; }
+#qcount { font:13px Arial, sans-serif; color:var(--muted); align-self:center; white-space:nowrap; }
+#qcount:empty { display:none; }
+body.searching nav a { display:none; }
+.hidden { display:none !important; }
+.wines li.hit { background:#fff3b0; }
+.nomatch { text-align:center; font:15px Arial, sans-serif; color:var(--muted); margin:40px 0; }
+@media (max-width:700px) { nav input { min-width:0; flex:1 1 auto; } }
 main { max-width:1000px; margin:0 auto; padding:20px 14px 60px; }
 .legend { font:13px Arial, sans-serif; color:var(--muted); display:flex; gap:16px; justify-content:flex-end; margin-bottom:8px; }
 .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; border:1px solid rgba(0,0,0,.15); }
@@ -61,7 +69,8 @@ footer { text-align:center; font:13px Arial, sans-serif; color:var(--muted); pad
     <div><b>132 / 40 / 4</b><span>red / white / rosé</span></div>
   </div>
 </div>
-<nav><a href="#trip-0">Dec 8-10, 2026</a><a href="#trip-1">Dec 4-7, 2025</a><a href="#trip-2">Jul 4-6, 2024</a><a href="#trip-3">Sep 9-11, 2022</a><a href="#trip-4">Sep 17-19, 2021</a><a href="#trip-5">Mar 5-7, 2021</a><a href="#trip-6">Dec 14-16, 2018</a><a href="#trip-7">Dec 9-11, 2016</a><a href="#trip-8">Mar 4-6, 2016</a></nav>
+<nav><input type="search" id="q" placeholder="Search wineries, wines, notes…" aria-label="Search" autocomplete="off"><span id="qcount"></span><a href="#trip-0">Dec 8-10, 2026</a><a href="#trip-1">Dec 4-7, 2025</a><a href="#trip-2">Jul 4-6, 2024</a><a href="#trip-3">Sep 9-11, 2022</a><a href="#trip-4">Sep 17-19, 2021</a><a href="#trip-5">Mar 5-7, 2021</a><a href="#trip-6">Dec 14-16, 2018</a><a href="#trip-7">Dec 9-11, 2016</a><a href="#trip-8">Mar 4-6, 2016</a></nav>
+<p class="nomatch" id="nomatch" hidden>No visits match your search.</p>
 <main>
   <div class="legend"><span><i style="background:var(--red)"></i>Red</span><span><i style="background:var(--white)"></i>White</span><span><i style="background:var(--rose)"></i>Rosé / sparkling rosé</span></div>
   <section class="trip" id="trip-0">
@@ -846,7 +855,7 @@ footer { text-align:center; font:13px Arial, sans-serif; color:var(--muted); pad
 </section>
 </main>
 <footer>Updated December 11, 2026<form class="lock" id="lock" autocomplete="off"><input type="password" id="pp" placeholder="Passphrase" aria-label="Passphrase"><label><input type="checkbox" id="remember" style="width:auto"> Remember on this device</label><button type="submit">Show prices</button><span class="msg" id="lockmsg"></span></form></footer>
-<script id="enc" type="application/json">{"salt": "8cUVkDgKl+hcrW9rgBsHQw==", "nonce": "kQgqY/IBY52XE025NgYc2A==", "ct": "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", "tag": "I/39c4IQPvgaKq+qgtcWHBlafNv1OHPc6VOvRvq7yvY=", "iter": 600000}</script>
+<script id="enc" type="application/json">{"salt": "8cUVkDgKl+hcrW9rgBsHQw==", "nonce": "r3FTdeCmb2A/PL0J3f2f+Q==", "ct": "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", "tag": "GzAJdl7bboH1Y98xa8JpsuFyaCcoZK8ar0kMYAPAh0Y=", "iter": 600000}</script>
 <script>
 (function () {
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -904,6 +913,35 @@ footer { text-align:center; font:13px Arial, sans-serif; color:var(--muted); pad
     try { const map = await unlock(b64(saved)); if (map) show(map, true); else localStorage.removeItem(STORE); }
     catch (err) { localStorage.removeItem(STORE); }
   })();
+})();
+</script>
+<script>
+(function () {
+  const q = document.getElementById('q'), count = document.getElementById('qcount'), none = document.getElementById('nomatch');
+  // ignore accents and case, so "gewurz" finds "Gewürztraminer" and "rose" finds "Rosé"
+  const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function run() {
+    const words = norm(q.value.trim()).split(/\s+/).filter(Boolean);
+    document.body.classList.toggle('searching', words.length > 0);
+    let shown = 0;
+    document.querySelectorAll('.trip').forEach(trip => {
+      const head = norm(trip.querySelector('header').textContent);
+      let any = false;
+      trip.querySelectorAll('.visit').forEach(v => {
+        const text = head + ' ' + norm(v.textContent);
+        const ok = words.every(w => text.includes(w));
+        v.classList.toggle('hidden', !ok);
+        v.querySelectorAll('.wines li').forEach(li =>
+          li.classList.toggle('hit', ok && words.length > 0 && words.some(w => norm(li.textContent).includes(w))));
+        if (ok) { any = true; shown++; }
+      });
+      trip.classList.toggle('hidden', !any);
+    });
+    count.textContent = words.length ? shown + (shown === 1 ? ' visit' : ' visits') : '';
+    none.hidden = !(words.length && shown === 0);
+  }
+  q.addEventListener('input', run);
+  q.addEventListener('keydown', e => { if (e.key === 'Escape') { q.value = ''; run(); } });
 })();
 </script>
 </body>
