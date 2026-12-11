@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winery Visits</title>
+<style>
+:root { --wine:#722F37; --wine-dk:#4f1f26; --blush:#F7EFF0; --line:#e6d9db; --ink:#2b2224; --muted:#7a6a6d;
+        --red:#6E001E; --white:#FFEF99; --rose:#F096AA; }
+* { box-sizing:border-box; }
+body { margin:0; font:16px/1.5 Georgia, "Times New Roman", serif; color:var(--ink); background:#fbf8f7; }
+.hero { background:var(--wine); color:#fff; padding:48px 20px 36px; text-align:center; }
+.hero h1 { margin:0; font-size:2.6rem; letter-spacing:.02em; font-weight:normal; }
+.hero p { margin:.4rem 0 0; opacity:.85; }
+.stats { display:flex; justify-content:center; gap:28px; flex-wrap:wrap; margin-top:22px; font-family:Arial, sans-serif; }
+.stats div { text-align:center; } .stats b { display:block; font-size:1.7rem; }
+.stats span { font-size:.8rem; text-transform:uppercase; letter-spacing:.08em; opacity:.8; }
+nav { position:sticky; top:0; z-index:2; background:#fff; border-bottom:1px solid var(--line); padding:10px 12px;
+      display:flex; gap:8px; overflow-x:auto; font:14px Arial, sans-serif; }
+nav a { white-space:nowrap; color:var(--wine); text-decoration:none; padding:4px 10px; border:1px solid var(--line); border-radius:999px; }
+nav a:hover { background:var(--blush); }
+main { max-width:1000px; margin:0 auto; padding:20px 14px 60px; }
+.legend { font:13px Arial, sans-serif; color:var(--muted); display:flex; gap:16px; justify-content:flex-end; margin-bottom:8px; }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; border:1px solid rgba(0,0,0,.15); }
+.trip { background:#fff; border:1px solid var(--line); border-radius:10px; margin:22px 0; overflow:hidden; scroll-margin-top:60px; }
+.trip header { background:var(--blush); border-top:4px solid var(--wine); padding:14px 18px; }
+.trip h2 { margin:0; font-size:1.35rem; color:var(--wine-dk); font-weight:normal; }
+.meta { margin:2px 0 0; font:13px Arial, sans-serif; color:var(--muted); }
+.visit { display:grid; grid-template-columns:110px 1fr 1.1fr; gap:14px; padding:14px 18px; border-top:1px solid var(--line); }
+.visit:first-of-type { border-top:0; }
+.when { font:13px Arial, sans-serif; color:var(--muted); padding-top:3px; }
+.what h3 { margin:0; font-size:1.05rem; }
+.tag { font:11px Arial, sans-serif; text-transform:uppercase; letter-spacing:.06em; background:var(--blush); color:var(--wine);
+       border-radius:4px; padding:2px 6px; margin-right:6px; vertical-align:2px; }
+.addr { font:13px Arial, sans-serif; color:var(--muted); text-decoration:none; } .addr:hover { color:var(--wine); text-decoration:underline; }
+.notes { margin:6px 0 0; font-style:italic; font-size:.92rem; color:#5a4a4d; }
+.wines { list-style:none; margin:0; padding:0; font-size:.93rem; }
+.wines li { border-left:6px solid; padding:2px 0 2px 9px; margin:3px 0; }
+.wines li.red { border-color:var(--red); } .wines li.white { border-color:var(--white); } .wines li.rose { border-color:var(--rose); }
+.qty { font:600 12px Arial, sans-serif; color:var(--wine); margin-right:5px; }
+.btl { font:12px Arial, sans-serif; color:var(--muted); margin-top:4px; }
+.event .what h3 { font-weight:normal; color:#5a4a4d; }
+footer { text-align:center; font:13px Arial, sans-serif; color:var(--muted); padding:20px; }
+.lock { font:13px Arial, sans-serif; display:flex; gap:6px; justify-content:center; align-items:center; margin-top:6px; }
+.lock input { font:inherit; padding:4px 8px; border:1px solid var(--line); border-radius:6px; width:200px; }
+.lock button { font:inherit; padding:4px 10px; border:1px solid var(--wine); background:#fff; color:var(--wine); border-radius:6px; cursor:pointer; }
+.lock .msg { color:var(--wine); }
+.lock label { display:flex; align-items:center; gap:4px; color:var(--muted); }
+.wn.priced { background:#fff7d6; }
+@media (max-width:700px) { .visit { grid-template-columns:1fr; gap:6px; } .hero h1 { font-size:2rem; } }
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>Winery Visits</h1>
+  <p>Our trips to Paso Robles, San Luis Obispo and the Central Coast</p>
+  <div class="stats">
+    <div><b>9</b><span>trips</span></div>
+    <div><b>44</b><span>wineries</span></div>
+    <div><b>176</b><span>bottles</span></div>
+    <div><b>132 / 40 / 4</b><span>red / white / rosé</span></div>
+  </div>
+</div>
+<nav><a href="#trip-0">Dec 8-10, 2026</a><a href="#trip-1">Dec 4-7, 2025</a><a href="#trip-2">Jul 4-6, 2024</a><a href="#trip-3">Sep 9-11, 2022</a><a href="#trip-4">Sep 17-19, 2021</a><a href="#trip-5">Mar 5-7, 2021</a><a href="#trip-6">Dec 14-16, 2018</a><a href="#trip-7">Dec 9-11, 2016</a><a href="#trip-8">Mar 4-6, 2016</a></nav>
+<main>
+  <div class="legend"><span><i style="background:var(--red)"></i>Red</span><span><i style="background:var(--white)"></i>White</span><span><i style="background:var(--rose)"></i>Rosé / sparkling rosé</span></div>
+  <section class="trip" id="trip-0">
+  <header><h2>Mid-week trip to burn vacation time</h2><p class="meta">Dec 8-10, 2026 · 6 wineries + 2 hikes + 3 restaurants · 7 bottles</p></header>
+  <article class="visit">
+  <div class="when">Tue, Dec 8</div>
+  <div class="what">
+    <h3>Wolff Vineyards</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Wolff%20Vineyards%2C%206238%20Orcutt%20Rd%2C%20San%20Luis%20Obispo%2C%20CA%2093401" target="_blank" rel="noopener">6238 Orcutt Rd, San Luis Obispo, CA 93401</a>
+    <p class="notes">No wines purchased.</p>
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Tue, Dec 8</div>
+  <div class="what">
+    <h3>Claiborne &amp; Churchill</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Claiborne%20%26%20Churchill%2C%202649%20Carpenter%20Canyon%20Rd%2C%20San%20Luis%20Obispo%2C%20CA%2093401" target="_blank" rel="noopener">2649 Carpenter Canyon Rd, San Luis Obispo, CA 93401</a>
+    <p class="notes">Joined the wine club.</p>
+  </div>
+  <div class="bought"><ul class="wines"><li class="white"><span class="qty"></span><span class="wn" data-i="0">2025 Edelzwicker</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="1">2024 Dry Riesling</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="2">2025 Pinot Noir Blanc</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="3">2025 Spanish Springs Vineyard Chardonnay</span></li><li class="white"><span class="qty">2×</span><span class="wn" data-i="4">2025 Dry Gewürztraminer</span></li></ul><div class="btl">6 bottles</div></div>
+</article><article class="visit event">
+  <div class="when">Tue, Dec 8</div>
+  <div class="what">
+    <h3><span class="tag">Dinner</span>Dinner - Mistura</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Dinner%20-%20Mistura%2C%20570%20Higuera%20St%2C%20San%20Luis%20Obispo%2C%20CA%2093401" target="_blank" rel="noopener">570 Higuera St, San Luis Obispo, CA 93401</a>
+    <p class="notes">Dinner.</p>
+  </div>
+  <div class="bought"></div>
+</article><article class="visit event">
+  <div class="when">Wed, Dec 9</div>
+  <div class="what">
+    <h3><span class="tag">Hike</span>Hike - 3 Bridges</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Hike%20-%203%20Bridges%2C%20Three%20Bridges%20Oak%20Preserve%2C%209930%20Carmelita%20Ave%2C%20Atascadero%2C%20CA%2093422" target="_blank" rel="noopener">Three Bridges Oak Preserve, 9930 Carmelita Ave, Atascadero, CA 93422</a>
+    <p class="notes">Hike.</p>
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Wed, Dec 9</div>
+  <div class="what">
+    <h3>Daou</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Daou%2C%202777%20Hidden%20Mountain%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">2777 Hidden Mountain Rd, Paso Robles, CA 93446</a>
+    <p class="notes">No wines purchased.</p>
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Wed, Dec 9</div>
+  <div class="what">
+    <h3>Herman Story</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Herman%20Story%2C%201227%20Paso%20Robles%20St%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">1227 Paso Robles St, Paso Robles, CA 93446</a>
+    <p class="notes">No wines purchased.</p>
+  </div>
+  <div class="bought"></div>
+</article><article class="visit event">
+  <div class="when">Wed, Dec 9</div>
+  <div class="what">
+    <h3><span class="tag">Dinner</span>Dinner - Old SLO BBQ</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Dinner%20-%20Old%20SLO%20BBQ%2C%20670%20Higuera%20St%2C%20Suite%20B%2C%20San%20Luis%20Obispo%2C%20CA%2093401" target="_blank" rel="noopener">670 Higuera St, Suite B, San Luis Obispo, CA 93401</a>
+    <p class="notes">Dinner.</p>
+  </div>
+  <div class="bought"></div>
+</article><article class="visit event">
+  <div class="when">Thu, Dec 10</div>
+  <div class="what">
+    <h3><span class="tag">Hike</span>Hike - Felsman Loop Trail</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Hike%20-%20Felsman%20Loop%20Trail%2C%20Patricia%20Dr%20trailhead%20%28Bishop%20Peak%29%2C%20San%20Luis%20Obispo%2C%20CA%2093405" target="_blank" rel="noopener">Patricia Dr trailhead (Bishop Peak), San Luis Obispo, CA 93405</a>
+    <p class="notes">Hike.</p>
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Thu, Dec 10</div>
+  <div class="what">
+    <h3>Le Cuvier</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Le%20Cuvier%2C%203333%20Vine%20Hill%20Lane%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">3333 Vine Hill Lane, Paso Robles, CA 93446</a>
+    <p class="notes">No wines purchased.</p>
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Thu, Dec 10</div>
+  <div class="what">
+    <h3>Cairjn Wine Cellars</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Cairjn%20Wine%20Cellars%2C%202323%20Tuley%20Rd%2C%20Unit%20120%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">2323 Tuley Rd, Unit 120, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="5">2023 Blend No. 4</span></li></ul><div class="btl">1 bottle</div></div>
+</article><article class="visit event">
+  <div class="when">Thu, Dec 10</div>
+  <div class="what">
+    <h3><span class="tag">Dinner</span>Ada&#x27;s Fish House</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Ada%27s%20Fish%20House%2C%20558%20Price%20St%2C%20Pismo%20Beach%2C%20CA%2093449" target="_blank" rel="noopener">558 Price St, Pismo Beach, CA 93449</a>
+    <p class="notes">Restaurant.</p>
+  </div>
+  <div class="bought"></div>
+</article>
+</section><section class="trip" id="trip-1">
+  <header><h2>Brian&#x27;s Birthday</h2><p class="meta">Dec 4-7, 2025 · 13 wineries · 25 bottles</p></header>
+  <article class="visit">
+  <div class="when">Thu, Dec 4</div>
+  <div class="what">
+    <h3>Tobin James</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Tobin%20James%2C%208950%20Union%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">8950 Union Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="6">2020 French Camp Zinfandel</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="7">2020 Midnight Magic</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="8">2021 Blue Moon Reserve Zinfandel</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="9">2022 Reisling</span></li></ul><div class="btl">4 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Thu, Dec 4</div>
+  <div class="what">
+    <h3>Bushong</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Bushong%2C%20565%2012th%20St%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">565 12th St, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="10">2023 Unknown Pleasures</span></li><li class="white"><span class="qty">2×</span><span class="wn" data-i="11">2023 Spanish Castle Queen</span></li></ul><div class="btl">3 bottles</div></div>
+</article><article class="visit event">
+  <div class="when">Thu, Dec 4</div>
+  <div class="what">
+    <h3><span class="tag">Dinner</span>Fish Gaucho</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Fish%20Gaucho%2C%201244%20Park%20St%2C%20Paso%20Robles%2C%2093446" target="_blank" rel="noopener">1244 Park St, Paso Robles, 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Fri, Dec 5</div>
+  <div class="what">
+    <h3>Copia</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Copia%2C%205076%20Mustard%20Creek%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">5076 Mustard Creek Rd, Paso Robles, CA 93446</a>
+    <p class="notes">Overall, too tannic &amp; dry for our taste</p>
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Fri, Dec 5</div>
+  <div class="what">
+    <h3>Le Cuvier</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Le%20Cuvier%2C%203333%20Vine%20Hill%20Lane%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">3333 Vine Hill Lane, Paso Robles, CA 93446</a>
+    <p class="notes">Joined the wine club.</p>
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty">2×</span><span class="wn" data-i="12">2022 Le Chien Tordu Red Cuvee</span></li><li class="red"><span class="qty">2×</span><span class="wn" data-i="13">2022 Zinfandel</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="14">2021 Crysos</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="15">2020 Granache</span></li></ul><div class="btl">6 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Fri, Dec 5</div>
+  <div class="what">
+    <h3>McPrice Myers</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=McPrice%20Myers%2C%203525%20Adelaida%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">3525 Adelaida Rd, Paso Robles, CA 93446</a>
+    <p class="notes">Didn&#x27;t like their wines.</p>
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when"></div>
+  <div class="what">
+    <h3>Daou</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Daou%2C%202777%20Hidden%20Mountain%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">2777 Hidden Mountain Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="16">2022 Cabernet Franc</span></li></ul><div class="btl">1 bottle</div></div>
+</article><article class="visit">
+  <div class="when"></div>
+  <div class="what">
+    <h3>Turley</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Turley%2C%202900%20Vineyard%20Dr%2C%20Templeton%2C%20CA%2093465" target="_blank" rel="noopener">2900 Vineyard Dr, Templeton, CA 93465</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="17">2022 Dusi Vineyard Zinfandel</span></li><li class="red"><span class="qty">2×</span><span class="wn" data-i="18">2023 Presenti Vineyard Zinfandel</span></li></ul><div class="btl">3 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sat, Dec 6</div>
+  <div class="what">
+    <h3>Epoch</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Epoch%2C%207505%20York%20Mountain%20Rd%2C%20Templeton%2C%20CA%2093465" target="_blank" rel="noopener">7505 York Mountain Rd, Templeton, CA 93465</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="19">2021 Estate Blend</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="20">2022 Viognier</span></li></ul><div class="btl">2 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sat, Dec 6</div>
+  <div class="what">
+    <h3>Linne Calodo</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Linne%20Calodo%2C%203030%20Vineyard%20Dr%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">3030 Vineyard Dr, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="21">2022 Nemesis</span></li></ul><div class="btl">1 bottle</div></div>
+</article><article class="visit">
+  <div class="when">Sat, Dec 6</div>
+  <div class="what">
+    <h3>Denner</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Denner%2C%205414%20Vineyard%20Drive%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">5414 Vineyard Drive, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit event">
+  <div class="when">Sat, Dec 6</div>
+  <div class="what">
+    <h3><span class="tag">Dinner</span>Catch Seafood Bar &amp; Grill</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Catch%20Seafood%20Bar%20%26%20Grill%2C%20836%2011th%20St%2C%20Paso%20Robles%2C%2093446" target="_blank" rel="noopener">836 11th St, Paso Robles, 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Sun, Dec 7</div>
+  <div class="what">
+    <h3>Jada</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Jada%2C%205620%20Vineyard%20Drive%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">5620 Vineyard Drive, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="22">2021 Hell&#x27;s Kitchen</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="23">2023 XCV (white blend)</span></li></ul><div class="btl">2 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sun, Dec 7</div>
+  <div class="what">
+    <h3>Austin Hope</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Austin%20Hope%2C%201585%20Live%20Oak%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">1585 Live Oak Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="24">2023 Cellar Select Graciano</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="25">Liberty School Reserve</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="26">2022 Treana Reserve Red</span></li></ul><div class="btl">3 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sun, Dec 7</div>
+  <div class="what">
+    <h3>Pear Valley</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Pear%20Valley%2C%204900%20Union%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">4900 Union Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit event">
+  <div class="when">Sun, Dec 7</div>
+  <div class="what">
+    <h3><span class="tag">Brewery tour</span>Visited the Firestone Walker brewery</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Visited%20the%20Firestone%20Walker%20brewery%2C%201400%20Ramada%20Dr%2C%20Paso%20Robles%2C%2093446" target="_blank" rel="noopener">1400 Ramada Dr, Paso Robles, 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article>
+</section><section class="trip" id="trip-2">
+  <header><h2>Kylie&#x27;s 21st b-day trip</h2><p class="meta">Jul 4-6, 2024 · 10 wineries · 32 bottles</p></header>
+  <article class="visit">
+  <div class="when">Thu, Jul 4</div>
+  <div class="what">
+    <h3>Tobin James</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Tobin%20James%2C%208950%20Union%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">8950 Union Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="white"><span class="qty"></span><span class="wn" data-i="27">2022 James Gang Reisling</span></li><li class="red"><span class="qty">2×</span><span class="wn" data-i="28">2020 Fat Boy Zinfandel</span></li><li class="red"><span class="qty">2×</span><span class="wn" data-i="29">2020 Blue Moon Reserve Zinfandel</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="30">Dream Weaver champagne (Tobin gift to Kylie)</span></li></ul><div class="btl">6 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Thu, Jul 4</div>
+  <div class="what">
+    <h3>Sculpterra</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Sculpterra%2C%205015%20Linne%20Road%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">5015 Linne Road, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Thu, Jul 4</div>
+  <div class="what">
+    <h3>Halter Ranch</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Halter%20Ranch%2C%208910%20Adelaida%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">8910 Adelaida Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="rose"><span class="qty"></span><span class="wn" data-i="31">2023 Efferfescent Rose</span></li></ul><div class="btl">1 bottle</div></div>
+</article><article class="visit event">
+  <div class="when">Thu, Jul 4</div>
+  <div class="what">
+    <h3><span class="tag">Dinner</span>Catch Seafood Bar &amp; Grill</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Catch%20Seafood%20Bar%20%26%20Grill%2C%20836%2011th%20St%2C%20Paso%20Robles%2C%2093446" target="_blank" rel="noopener">836 11th St, Paso Robles, 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Fri, Jul 5</div>
+  <div class="what">
+    <h3>Dunning</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Dunning%2C%201953%20Niderer%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">1953 Niderer Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="32">2021 Reserve Cabernet Sauvignon</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="33">2022 Chardonnay</span></li></ul><div class="btl">2 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Fri, Jul 5</div>
+  <div class="what">
+    <h3>Daou</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Daou%2C%202777%20Hidden%20Mountain%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">2777 Hidden Mountain Rd, Paso Robles, CA 93446</a>
+    <p class="notes">Joined the wine club.</p>
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="34">2021 Seventeen Forty Reserve</span></li><li class="white"><span class="qty">4×</span><span class="wn" data-i="35">2022 Chemin de Fleurs</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="36">2022 Sauvignon Blanc</span></li></ul><div class="btl">6 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Fri, Jul 5</div>
+  <div class="what">
+    <h3><span class="tag">Lunch</span>Justin</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Justin%2C%2011680%20Chimney%20Rock%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">11680 Chimney Rock Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="37">2020 Isosceles</span></li><li class="rose"><span class="qty"></span><span class="wn" data-i="38">2023 Rose</span></li></ul><div class="btl">2 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Fri, Jul 5</div>
+  <div class="what">
+    <h3>Peachy Canyon</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Peachy%20Canyon%2C%201480%20N%20Bethel%20Rd%2C%20Templeton%2C%20CA%2093465" target="_blank" rel="noopener">1480 N Bethel Rd, Templeton, CA 93465</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="39">2021 Ms Behave</span></li></ul><div class="btl">1 bottle</div></div>
+</article><article class="visit">
+  <div class="when"></div>
+  <div class="what">
+    <h3>Bushong</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Bushong%2C%20565%2012th%20St%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">565 12th St, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="40">2021 Power, Corruption &amp; Lies (Syrah, Grenache, Tannat)</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="41">2022 Physical Sound (Grenache, Mourvedre, Tannat)</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="42">Spanish Castle Queen (Albarino)</span></li><li class="rose"><span class="qty"></span><span class="wn" data-i="43">2023 Pretty In Pink</span></li></ul><div class="btl">4 bottles</div></div>
+</article><article class="visit event">
+  <div class="when">Fri, Jul 5</div>
+  <div class="what">
+    <h3><span class="tag">Dinner</span>Mcphee&#x27;s Grill</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Mcphee%27s%20Grill%2C%20416%20S%20Main%20St%2C%20Templeton%2C%2093465" target="_blank" rel="noopener">416 S Main St, Templeton, 93465</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Sat, Jul 6</div>
+  <div class="what">
+    <h3>J. Lohr</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=J.%20Lohr%2C%206169%20Airport%20Road%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">6169 Airport Road, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="44">2021 Home Ranch Petit Verdot</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="45">2022 October Night Chardonnay</span></li></ul><div class="btl">2 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sat, Jul 6</div>
+  <div class="what">
+    <h3>Pear Valley</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Pear%20Valley%2C%204900%20Union%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">4900 Union Rd, Paso Robles, CA 93446</a>
+    <p class="notes">Joined the wine club.</p>
+  </div>
+  <div class="bought"><ul class="wines"><li class="white"><span class="qty"></span><span class="wn" data-i="46">2022 Tom&#x27;s Oak Chardonnay</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="47">2023 Sauvignon Blanc</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="48">2023 Albarino</span></li><li class="red"><span class="qty">2×</span><span class="wn" data-i="49">2020 Syrah</span></li><li class="red"><span class="qty">3×</span><span class="wn" data-i="50">2020 Nero d/Avola</span></li></ul><div class="btl">8 bottles</div></div>
+</article>
+</section><section class="trip" id="trip-3">
+  <header><h2>Paso with Tioni, Lisa, Kim and Kathy</h2><p class="meta">Sep 9-11, 2022 · 7 wineries + 2 evening events · no purchases recorded</p></header>
+  <article class="visit">
+  <div class="when">Fri, Sep 9</div>
+  <div class="what">
+    <h3>Tobin James</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Tobin%20James%2C%208950%20Union%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">8950 Union Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Fri, Sep 9</div>
+  <div class="what">
+    <h3>Daou</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Daou%2C%202777%20Hidden%20Mountain%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">2777 Hidden Mountain Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit event">
+  <div class="when">Fri, Sep 9</div>
+  <div class="what">
+    <h3><span class="tag">Light Show</span>Sensorio</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Sensorio%2C%204380%20Highway%2046%20East%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">4380 Highway 46 East, Paso Robles, CA 93446</a>
+    <p class="notes">Light show, evening.</p>
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Sat, Sep 10</div>
+  <div class="what">
+    <h3>L&#x27;Aventure</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=L%27Aventure%2C%202815%20Live%20Oak%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">2815 Live Oak Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Sat, Sep 10</div>
+  <div class="what">
+    <h3>Calcareous</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Calcareous%2C%203430%20Peachy%20Canyon%20Road%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">3430 Peachy Canyon Road, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Sat, Sep 10</div>
+  <div class="what">
+    <h3>Austin Hope</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Austin%20Hope%2C%201585%20Live%20Oak%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">1585 Live Oak Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit event">
+  <div class="when">Sat, Sep 10</div>
+  <div class="what">
+    <h3><span class="tag">Pick-up party</span>Guyomar pick-up party</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Guyomar%20pick-up%20party%2C%201825%20Las%20Tablas%20Rd%2C%20Templeton%2C%20CA%2093465" target="_blank" rel="noopener">1825 Las Tablas Rd, Templeton, CA 93465</a>
+    <p class="notes">Pick-Up Party, evening.</p>
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Sun, Sep 11</div>
+  <div class="what">
+    <h3>Pear Valley</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Pear%20Valley%2C%204900%20Union%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">4900 Union Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Sun, Sep 11</div>
+  <div class="what">
+    <h3>Dunning</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Dunning%2C%201953%20Niderer%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">1953 Niderer Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article>
+</section><section class="trip" id="trip-4">
+  <header><h2>Sep 17-19, 2021</h2><p class="meta">6 wineries · 30 bottles</p></header>
+  <article class="visit">
+  <div class="when">Fri, Sep 17</div>
+  <div class="what">
+    <h3>Tobin James</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Tobin%20James%2C%208950%20Union%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">8950 Union Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="51">2017 Silver Reserve Zinfandel</span></li><li class="red"><span class="qty">2×</span><span class="wn" data-i="52">2017 Chateau Le Cacheflo</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="53">2018 Liquid Love Late Harvest Zinfandel</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="54">2017 Sundance Savignon Blan</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="55">2016 Big Shot</span></li></ul><div class="btl">6 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Fri, Sep 17</div>
+  <div class="what">
+    <h3>Vina Robles</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Vina%20Robles%2C%203700%20Mill%20Road%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">3700 Mill Road, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="white"><span class="qty">2×</span><span class="wn" data-i="56">2020 Chardonnay</span></li></ul><div class="btl">2 bottles</div></div>
+</article><article class="visit event">
+  <div class="when">Fri, Sep 17</div>
+  <div class="what">
+    <h3><span class="tag">Dinner</span>Mcphee&#x27;s Grill</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Mcphee%27s%20Grill%2C%20416%20S%20Main%20St%2C%20Templeton%2C%2093465" target="_blank" rel="noopener">416 S Main St, Templeton, 93465</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Sat, Sep 18</div>
+  <div class="what">
+    <h3>Justin</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Justin%2C%2011680%20Chimney%20Rock%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">11680 Chimney Rock Rd, Paso Robles, CA 93446</a>
+    <p class="notes">Lunch.</p>
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="57">2017 Isosceles</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="58">2018 Syrah</span></li></ul><div class="btl">2 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sat, Sep 18</div>
+  <div class="what">
+    <h3>Red Soles</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Red%20Soles%2C%203230%20Oakdale%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">3230 Oakdale Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty">2×</span><span class="wn" data-i="59">2018 Kick-Off</span></li></ul><div class="btl">2 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sat, Sep 18</div>
+  <div class="what">
+    <h3>Dunning</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Dunning%2C%201953%20Niderer%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">1953 Niderer Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty">2×</span><span class="wn" data-i="60">2017 Private Reserve Zinfandel</span></li><li class="red"><span class="qty">2×</span><span class="wn" data-i="61">2016 Private Reserve Cab Franc</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="62">2019 Chardonnay</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="63">2017 Meritage</span></li></ul><div class="btl">6 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sat, Sep 18</div>
+  <div class="what">
+    <h3><span class="tag">Pick-up party</span>Guyomar</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Guyomar%2C%201825%20Las%20Tablas%20Rd%2C%20Templeton%2C%20CA%2093465" target="_blank" rel="noopener">1825 Las Tablas Rd, Templeton, CA 93465</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="white"><span class="qty"></span><span class="wn" data-i="64">2020 Prioress (white)</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="65">2018 Editor</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="66">2018 Wilfred</span></li><li class="red"><span class="qty">3×</span><span class="wn" data-i="67">2018 Oblate</span></li><li class="red"><span class="qty">3×</span><span class="wn" data-i="68">2018 Monsignor</span></li><li class="red"><span class="qty">3×</span><span class="wn" data-i="69">2018 Laity</span></li></ul><div class="btl">12 bottles</div></div>
+</article>
+</section><section class="trip" id="trip-5">
+  <header><h2>Mar 5-7, 2021</h2><p class="meta">9 wineries · 36 bottles</p></header>
+  <article class="visit">
+  <div class="when">Fri, Mar 5</div>
+  <div class="what">
+    <h3>Tobin James</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Tobin%20James%2C%208950%20Union%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">8950 Union Rd, Paso Robles, CA 93446</a>
+    <p class="notes">Server was Justin. Son of Toby. Claire wasn&#x27;t there at the time.</p>
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="70">2015 Primitivo</span></li><li class="red"><span class="qty">2×</span><span class="wn" data-i="71">2017 Petite Sirah - Midnight Magic</span></li><li class="red"><span class="qty">2×</span><span class="wn" data-i="72">2017 Zinfandel - Blue Moon</span></li><li class="red"><span class="qty">5×</span><span class="wn" data-i="73">2016 Zinfandel - Fat Boy</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="74">2017 Cab Franc</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="75">2015 Pino Noir</span></li></ul><div class="btl">12 bottles</div></div>
+</article><article class="visit event">
+  <div class="when">Fri, Mar 5</div>
+  <div class="what">
+    <h3><span class="tag">Dinner</span>Sea Chest in Cambria</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Sea%20Chest%20in%20Cambria%2C%206216%20Moonstone%20Beach%20Dr%2C%20Cambria%2C%2093428" target="_blank" rel="noopener">6216 Moonstone Beach Dr, Cambria, 93428</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Sat, Mar 6</div>
+  <div class="what">
+    <h3>Opolo</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Opolo%2C%207110%20Vineyard%20Dr%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">7110 Vineyard Dr, Paso Robles, CA 93446</a>
+    <p class="notes">No need to revisit. Tasting was in their nice barrel room.</p>
+  </div>
+  <div class="bought"><ul class="wines"><li class="white"><span class="qty"></span><span class="wn" data-i="76">2019 Viognier</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="77">2017 Cabernet Savignon (91 pts by Wine Enthusiast)</span></li></ul><div class="btl">2 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sat, Mar 6</div>
+  <div class="what">
+    <h3>Tolo</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Tolo%2C%209750%20Adelaida%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">9750 Adelaida Rd, Paso Robles, CA 93446</a>
+    <p class="notes">Very entertaining blends by a young guy. Recommended by Bob Dunning. Go back. Gave us a cookbook recommendation.</p>
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="78">2016 Leros (46% Syrah, 35% Grenache, 19% Mouorvedre)</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="79">2016 Sangiovese</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="80">2017 Delos (43% Malbec, 37% Cab Franc, 20% Cab Savignon)</span></li></ul><div class="btl">3 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sat, Mar 6</div>
+  <div class="what">
+    <h3>Oso Libre</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Oso%20Libre%2C%207383%20Vineyard%20Dr%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">7383 Vineyard Dr, Paso Robles, CA 93446</a>
+    <p class="notes">Nothing interesting. No need to go back there.</p>
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Sat, Mar 6</div>
+  <div class="what">
+    <h3>Jada</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Jada%2C%205620%20Vineyard%20Drive%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">5620 Vineyard Drive, Paso Robles, CA 93446</a>
+    <p class="notes">Interesting wines. A little expensive. Former heart surgeon owner.</p>
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty">2×</span><span class="wn" data-i="81">2017 Hell&#x27;s Kitchen (60% Syrah, 20% Granache, 16% Graciano, 3% Voigner, 1% Tannat) 94 pts. By Jeb Dunnuck</span></li></ul><div class="btl">2 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sat, Mar 6</div>
+  <div class="what">
+    <h3>Guyomar</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Guyomar%2C%201825%20Las%20Tablas%20Rd%2C%20Templeton%2C%20CA%2093465" target="_blank" rel="noopener">1825 Las Tablas Rd, Templeton, CA 93465</a>
+    <p class="notes">Best wines of the trip. Joined the club. Recommended by Bob Dunning. Need to go back on Sept 18 for annual club members dinner party. Serves crackers, oil, cheese, olives w/ wines.</p>
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="82">2016 Oblate (79% Zinfandel, 13% Petite Sirah, 5% Mourvedre, 3% Grenache)</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="83">2016 Laity (65% Syrah, 23% Grenache, 10% Mourvedre, 2% Petite Sirah)</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="84">2016 Editor (74% Grenache, 11% Petite Sirah, 10% Syrah, 5% Mourvedre)</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="85">2016 Monsignor (63% Petite Sirah, 21% Syrah, 10% Zinfandel, 6% Grenache)</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="86">2017 Wilfred (73% Mourvedre, 15% Syrah, 12% Grenache)</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="87">2014 Zinfandel (half bottle)</span></li></ul><div class="btl">6 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sun, Mar 7</div>
+  <div class="what">
+    <h3>Dunning</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Dunning%2C%201953%20Niderer%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">1953 Niderer Rd, Paso Robles, CA 93446</a>
+    <p class="notes">Stayed at the villa. Brought our April wine club shipment home. Bob gave me some barrel staves to make pens.</p>
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty">2×</span><span class="wn" data-i="88">2017 Cab Franc - Private Reserve</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="89">2018 Pinot Noir</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="90">2016 Zinfandel - Private Reserve</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="91">2018 Zinfandel - Ridge Top</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="92">2017 Meritage</span></li></ul><div class="btl">6 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sun, Mar 7</div>
+  <div class="what">
+    <h3>Shale Oak</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Shale%20Oak%2C%203235%20Oakdale%20Road%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">3235 Oakdale Road, Paso Robles, CA 93446</a>
+    <p class="notes">Same wine we bought a few years ago. Is it still good?</p>
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="93">2012 Cabernet Savignon - Broken Oak</span></li></ul><div class="btl">1 bottle</div></div>
+</article><article class="visit">
+  <div class="when">Sun, Mar 7</div>
+  <div class="what">
+    <h3>Vina Robles</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Vina%20Robles%2C%203700%20Mill%20Road%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">3700 Mill Road, Paso Robles, CA 93446</a>
+    <p class="notes">Better than expected. Especially liked some whites.</p>
+  </div>
+  <div class="bought"><ul class="wines"><li class="white"><span class="qty">2×</span><span class="wn" data-i="94">2019 Chardonnay - Mistral Vineyard, Monterrey</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="95">2018 Zinfandel</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="96">2019 Albarino - Huerhuero Vineyard</span></li></ul><div class="btl">4 bottles</div></div>
+</article>
+</section><section class="trip" id="trip-6">
+  <header><h2>Dec 14-16, 2018</h2><p class="meta">10 wineries · 23 bottles</p></header>
+  <article class="visit">
+  <div class="when">Fri, Dec 14</div>
+  <div class="what">
+    <h3>Dunning</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Dunning%2C%201953%20Niderer%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">1953 Niderer Rd, Paso Robles, CA 93446</a>
+    <p class="notes">Joined the wine club.</p>
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="97">2015 Reserve Grenache</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="98">2014 Reserve Petite Sirah</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="99">2015 Private Reserve Zinfandel</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="100">2014 Private Reserve Cabernet Franc</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="101">2015 Vin De Casa</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="102">2016 Chardonnay</span></li></ul><div class="btl">6 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sat, Dec 15</div>
+  <div class="what">
+    <h3>Whalebone</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Whalebone%2C%208325%20Vineyard%20Dr%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">8325 Vineyard Dr, Paso Robles, CA 93446</a>
+    <p class="notes">Don&#x27;t need to visit again. Screw tops.</p>
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="103">2015 Boneyard (drank at the villa)</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="104">2015 Rancho Deluxe red blend (30% Cab, 30% Petit Sirah, 20% Merlot, 10% Syrah, 10% Grenache)</span></li></ul><div class="btl">2 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sat, Dec 15</div>
+  <div class="what">
+    <h3>Halter Ranch</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Halter%20Ranch%2C%208910%20Adelaida%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">8910 Adelaida Rd, Paso Robles, CA 93446</a>
+    <p class="notes">Consistently good, beautiful grounds, wooden bridge</p>
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="105">2016 CDP (Granache, Syrah, Mourvedre, Tannat)</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="106">2016 Syrah</span></li><li class="rose"><span class="qty"></span><span class="wn" data-i="107">2017 Rose (Grenache, Mourvedre, Picpoul Blanc) (Take to Idaho?)</span></li></ul><div class="btl">3 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sat, Dec 15</div>
+  <div class="what">
+    <h3>Adelaida</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Adelaida%2C%205805%20Adelaida%20Road%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">5805 Adelaida Road, Paso Robles, CA 93446</a>
+    <p class="notes">Only serving old wine while we were there.</p>
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Sat, Dec 15</div>
+  <div class="what">
+    <h3>Calcareous</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Calcareous%2C%203430%20Peachy%20Canyon%20Road%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">3430 Peachy Canyon Road, Paso Robles, CA 93446</a>
+    <p class="notes">Visit again. A little pricy, but nice wines</p>
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="108">2016 Cabernet Sauvignon, Carver Vinyard</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="109">2017 Lily Blanc white blend (51% Viognier, 27% Grenache Blanc, 22% Roussanne) (Take to Idaho?)</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="110">2017 Estate Chardonnay</span></li></ul><div class="btl">3 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sun, Dec 16</div>
+  <div class="what">
+    <h3>Peachy Canyon</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Peachy%20Canyon%2C%201480%20N%20Bethel%20Rd%2C%20Templeton%2C%20CA%2093465" target="_blank" rel="noopener">1480 N Bethel Rd, Templeton, CA 93465</a>
+    <p class="notes">Didn&#x27;t buy this time. Not as good as rememembered.</p>
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Sun, Dec 16</div>
+  <div class="what">
+    <h3>Turley</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Turley%2C%202900%20Vineyard%20Dr%2C%20Templeton%2C%20CA%2093465" target="_blank" rel="noopener">2900 Vineyard Dr, Templeton, CA 93465</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="111">2016 Lodi Zinfandel, Kirschenmann Vineyard</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="112">2016 Old Vines Zinfandel (light, fruity)</span></li></ul><div class="btl">2 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sun, Dec 16</div>
+  <div class="what">
+    <h3>Shale Oak</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Shale%20Oak%2C%203235%20Oakdale%20Road%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">3235 Oakdale Road, Paso Robles, CA 93446</a>
+    <p class="notes">Stronger wines - Yumi didn&#x27;t love them.</p>
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="113">2014 Petit Verdot</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="114">2012 Cabernet Sauvignon &quot;Broken Oak&quot; (dry, smooth - drink before too long)</span></li></ul><div class="btl">2 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sun, Dec 16</div>
+  <div class="what">
+    <h3>Eberle</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Eberle%2C%203810%20CA-46%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">3810 CA-46, Paso Robles, CA 93446</a>
+    <p class="notes">Near Tobin James. Cave tour. Free tastings.</p>
+  </div>
+  <div class="bought"><ul class="wines"><li class="white"><span class="qty"></span><span class="wn" data-i="115">2017 Voignier</span></li></ul><div class="btl">1 bottle</div></div>
+</article><article class="visit">
+  <div class="when">Sun, Dec 16</div>
+  <div class="what">
+    <h3>Tobin James</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Tobin%20James%2C%208950%20Union%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">8950 Union Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="116">2014 Fat Boy Zinfandel</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="117">2014 Blue Moon Reserve Zinfandel</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="118">2014 James Gang Reserve Zinfandel</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="119">2015 Midnight Magic Petite Sirah (From birthday dinner - sweet to start, moving to complex)</span></li></ul><div class="btl">4 bottles</div></div>
+</article>
+</section><section class="trip" id="trip-7">
+  <header><h2>Stayed in Cambria</h2><p class="meta">Dec 9-11, 2016 · 11 wineries · 23 bottles</p></header>
+  <article class="visit">
+  <div class="when">Fri, Dec 9</div>
+  <div class="what">
+    <h3>Dunning</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Dunning%2C%201953%20Niderer%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">1953 Niderer Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="120">2012 Private Reserve Cab Franc</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="121">2012 Reserve Petit Syrah</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="122">2013 Private Reserve Zin</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="123">2014 Pinot Noir</span></li></ul><div class="btl">4 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sun, Dec 11</div>
+  <div class="what">
+    <h3>Windward</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Windward%2C%201380%20Live%20Oak%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">1380 Live Oak Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty">2×</span><span class="wn" data-i="124">2014 Pinot</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="125">2012 Pinot</span></li></ul><div class="btl">3 bottles</div></div>
+</article><article class="visit">
+  <div class="when"></div>
+  <div class="what">
+    <h3>Croad</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Croad%2C%203550%20Vinedo%20Robles%20Ln%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">3550 Vinedo Robles Ln, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="126">2012 Petite Sirah</span></li></ul><div class="btl">1 bottle</div></div>
+</article><article class="visit">
+  <div class="when">Sun, Dec 11</div>
+  <div class="what">
+    <h3>Halter Ranch</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Halter%20Ranch%2C%208910%20Adelaida%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">8910 Adelaida Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="127">2014 Syrah (savory?)</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="128">2014 Ancestor (60% Cab, 22% Malbec, 18% Petit Verdot</span></li></ul><div class="btl">2 bottles</div></div>
+</article><article class="visit">
+  <div class="when"></div>
+  <div class="what">
+    <h3>Turley</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Turley%2C%202900%20Vineyard%20Dr%2C%20Templeton%2C%20CA%2093465" target="_blank" rel="noopener">2900 Vineyard Dr, Templeton, CA 93465</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="129">2013 Presenti Vinyard Zin</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="130">2014 Dusi Vinyard Zin</span></li></ul><div class="btl">2 bottles</div></div>
+</article><article class="visit">
+  <div class="when"></div>
+  <div class="what">
+    <h3>Justin</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Justin%2C%2011680%20Chimney%20Rock%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">11680 Chimney Rock Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="white"><span class="qty"></span><span class="wn" data-i="131">2014 Voignier</span></li></ul><div class="btl">1 bottle</div></div>
+</article><article class="visit">
+  <div class="when"></div>
+  <div class="what">
+    <h3>Tablas Creek</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Tablas%20Creek%2C%209339%20Adelaida%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">9339 Adelaida Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="132">2012 Esprit De Tablas (40% Mourvedre, 30% Syrah, 21% Grenache, 9% Counoise)</span></li></ul><div class="btl">1 bottle</div></div>
+</article><article class="visit">
+  <div class="when">Sat, Dec 10</div>
+  <div class="what">
+    <h3>Peachy Canyon</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Peachy%20Canyon%2C%201480%20N%20Bethel%20Rd%2C%20Templeton%2C%20CA%2093465" target="_blank" rel="noopener">1480 N Bethel Rd, Templeton, CA 93465</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="133">Ms. Behave - Malbec</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="134">2014 Especial Zin</span></li></ul><div class="btl">2 bottles</div></div>
+</article><article class="visit">
+  <div class="when">Sat, Dec 10</div>
+  <div class="what">
+    <h3>Sextant</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Sextant%2C%202324%20CA-46%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">2324 CA-46, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="135">2014 Syrah</span></li></ul><div class="btl">1 bottle</div></div>
+</article><article class="visit">
+  <div class="when"></div>
+  <div class="what">
+    <h3>Zin Alley</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Zin%20Alley%2C%203730%20CA-46%2C%20Templeton%2C%20CA%2093465" target="_blank" rel="noopener">3730 CA-46, Templeton, CA 93465</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="136">2014 Vicolo De La Zin</span></li></ul><div class="btl">1 bottle</div></div>
+</article><article class="visit">
+  <div class="when"></div>
+  <div class="what">
+    <h3>Tobin James</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Tobin%20James%2C%208950%20Union%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">8950 Union Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"><ul class="wines"><li class="white"><span class="qty"></span><span class="wn" data-i="137">Reserve Chardonnay</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="138">Dusi Zinfandel</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="139">Fatboy Zin</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="140">Blue Moon Reserve Zin</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="141">James Gang Reserve Primitivo</span></li></ul><div class="btl">5 bottles</div></div>
+</article>
+</section><section class="trip" id="trip-8">
+  <header><h2>First trip ever (Cambria)</h2><p class="meta">Mar 4-6, 2016 · 8 wineries · no purchases recorded</p></header>
+  <article class="visit">
+  <div class="when">Fri, Mar 4</div>
+  <div class="what">
+    <h3>Dunning</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Dunning%2C%201953%20Niderer%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">1953 Niderer Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Sat, Mar 5</div>
+  <div class="what">
+    <h3>Carmody McKnight</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Carmody%20McKnight%2C%2011240%20Chimney%20Rock%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">11240 Chimney Rock Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Sat, Mar 5</div>
+  <div class="what">
+    <h3>Justin</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Justin%2C%2011680%20Chimney%20Rock%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">11680 Chimney Rock Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Sat, Mar 5</div>
+  <div class="what">
+    <h3>Daou</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Daou%2C%202777%20Hidden%20Mountain%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">2777 Hidden Mountain Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Sat, Mar 5</div>
+  <div class="what">
+    <h3>Pipestone</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Pipestone%2C%202040%20Niderer%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">2040 Niderer Rd, Paso Robles, CA 93446</a>
+    <p class="notes">Marked (?) in the original list. Tasting room now closed. Mail order only. Possibly opening up again elsewhere.</p>
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Sat, Mar 5</div>
+  <div class="what">
+    <h3>Lone Madrone</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Lone%20Madrone%2C%205800%20Adelaida%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">5800 Adelaida Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Sun, Mar 6</div>
+  <div class="what">
+    <h3>Windward</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Windward%2C%201380%20Live%20Oak%20Rd%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">1380 Live Oak Rd, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article><article class="visit">
+  <div class="when">Sun, Mar 6</div>
+  <div class="what">
+    <h3>Niner</h3>
+    <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Niner%2C%202400%20CA-46%2C%20Paso%20Robles%2C%20CA%2093446" target="_blank" rel="noopener">2400 CA-46, Paso Robles, CA 93446</a>
+    
+  </div>
+  <div class="bought"></div>
+</article>
+</section>
+</main>
+<footer>Updated December 11, 2026<form class="lock" id="lock" autocomplete="off"><input type="password" id="pp" placeholder="Passphrase" aria-label="Passphrase"><label><input type="checkbox" id="remember" style="width:auto"> Remember on this device</label><button type="submit">Show prices</button><span class="msg" id="lockmsg"></span></form></footer>
+<script id="enc" type="application/json">{"salt": "8cUVkDgKl+hcrW9rgBsHQw==", "nonce": "kQgqY/IBY52XE025NgYc2A==", "ct": "8yC0QSvRaRQ64ZATypofiE/C6so/wfoGsKSbnziBtndqNaguqP7H8h8p77v0SennfxDK1UTr7O/weSBQindnbxpO3mB2CBpTFYSY76G2qPgpoF+89UnOJ5Iw16rDNktdnsSJDzeD63c++zfOovz/5ysyPKWmcfpyxQJSkjUa1kjHUrYeYcDQNWbOJuQrxfEzUp8+A9OVktqudWdtMFHzZiAkThG+Fvo6ZHO+aUEix0Ffi9u8r5jkYtcvTOE+Z+YAJdQo8z9X7LB1UGtd2IDBhL11nt2QJWPyvRC+kcVqE4/+1XbSXIyq1EiV+L8V5qeVBV1ICD+d1gK/zDof9Gewd1hJi+fBOqcmepLIkCjJjNpHJ3Mp7YMcNi5v0YA730ohUKUL3j8deq/72JE5JYlIewqjsjEiqRZbt2hWYeq8p4i7Py0q8fOdM6Td0wnpYhtOUGo5ZQJNMaFUnqOvrP1qwKnJEEPKiVtDSfQ7NjiOtpZHGCG9ly6bJJIzRYre7yKE7jvhtbuyO4018fnr6Ol5ov5INbkc3+QmPRxJ3Z3baWAOi7FT3Onpl+5nAcmDcMa4RhNR+RncbhU7MEqPjDW1j8X5EkX+pUV0MccfgNftCoHDzV3rGhHIEPEdAKkv7G5dqy37z+SBSkOCwWpY70mou73TeedCftO2iHnGClPQUQm4Xk5bsfAmnyuSwHMxf2AyP0NXRj5gU7C2QUVUNGnzdU10xazwh44ptt1BrjbgPn2Pon2M+Aur/QkSUaBuJO/ue8kbdnA38rA1cTX+sT3AFZyQt3WjXZG3hnOz5X8BvYKzbqlC2VaSoopsVZOwb9+IRAG/F2h4gZ3tC5TIZFCvNPt3wOEwR3cmFJ+EIiVO4tHNQFgKGqMlYDlBKkHEUfm26/S7Uox8Ni8SVye4fTqz8y+qczfve4Qabe19sidt3FYbzOfWxrgLLMeXWnsWCm2/cok0nSu9M2lWwGeCO7iC6AB4BoKS57VJS+5aLwyUEtxP3HGZonbPmT/+Z84HaG9YO7CsJbhxcYHZpUq+L9sAHyyMicMCyz3rwNU+joAaBXu94kHnhLelIEk6523JL6L/Sxaip6SW5iqppcEMGsP31cAX951B099TWJQ7rujukvuNEuU/qdfkXcrftMKcA3Dyn/rS4KY72BJxHXgMHUaQ0fxKSBk+4Sm4Y3pnxXjrseUe46cuNtdZG5RDagQRDG6IgwzkpQOvzF6maKCXE4vJlilKCtsm7xg136Q3Rw/XcIIzDJy21+0tUona3a0j91xTXs5SHJH8HJExArg/SndCOs/Hhoj6USxQfavHhhfG7WLAPND2JUAFXe6Xm7AVXgl8maInBD4IAbbLihAb156luY8U8HF1HvR/2jkLpF9o+E7UnNV+c6tPAfUJFI76E+wFG5zayA2FuKTYqbCoP4PKt9OQR62f0OE7aLdat88BqlFvoejV3HpWGHEglR3u6yLP50E2hEMV0ZF6bEmR12wmJK/f8e3KOcF6X1QInWC8DLNZZa+knJsZ4dU+yFhOxbziwsIfM04C7OS8NEH5ULKpdV+p5M9TPJokYBiUn4JbtSMP8G7H0HkaB0nW1GBtA2YIc4ObY0z4jCKJAz9W5UFvAMXa6gX58WnUTXsQtqC1DQjLTXCXfi0paHsNJehfg95s3rFvfJbVcsZ+VxgpEL3zL1/gmoMTjqmv6bVmcXHTbLNTC4OZEdzUy5I6c/AUvt3Z7Wo9MOxJm/CX2R8841+5eVc92WZzN7nZW5QiXO+UCryFcXPex7aFNgbTHY2p2bNm7+DP4m+whY9+HmX8CsVYtWLAGyIb9OGLiWH4iDKUtbFgsm/apb92uDJZzCxExtktdYBo05oOBdH4h+JbqsZsF3YshaAzwqd1tQPBzHueT7O/D3aurBjp22Mwjjl/H7EKdnkt0GaAeA1bPXPC0OeSLiWpfcM4QiB97uzb4lmtHBgWJeiHt2p7KMDA/yYyEPooJng1/t/MecQhl4YlY6WpwoySeO/BJs2lK/g5+L21NHAXve7ZS+YITezcEmqcPIwqKpMRzBRdlvKZLbs7wVJwpa0+0yLZVVKoA1PjrkhVqtXtxIMEY5KnwhFuToGjVEhkkn/m4+k6+Yv/V/etOeKIrvIYukg0742sUClyixib/oOlSB9V0PRQE4eHrOtBmhz//dvkk3uEEkXtKh7Q5mJ5+hK8tVb6FBr258dZdTV46C+iZtmmzswE5IEW3L2v2HRFzN+DJhGuAL+S1w+nz/9YUzvebWegP5iNhWFdymKOsRVFA0TIgSCFxhFKELMSS9pqXYnLpchUqNmulR8EeNAU0RYblZWJQgkhjDzDQrG9r3lrB+I/UDk+myydPUWYNwIHScVBqcgub8zyWdpPhjUoBxrezy2nKOF/+8wpR3CylfXGMObd7biOMAJ4g+wCLLj/GkVGcCbPc/O1VXBVIVIQ6plPwGBtk7rDjbPVVBhT3u6Ll/SE+pagiGKIg2emcynHESYZSVTf5Fat71ndpUvs5NKCgxZ7wQb2DFlXeawAX0Qu5SXQSKEJ6hFqzz1ANlyMqSHvjJTj+b8i2tTH5u733gWfAzu9b1lmrlLkx94zd20uyPGTxfdCdrMBg//joojN9ueaFAmW/VXY39Hcv1ZXZfGAfTKFT/MyhmMGUwUh+8HQ7MNKLnsULJ/maZwt+ZHzkD4txYE+YHW0y2L77VCNa0NxQ658nftcf7Zbt4y9RE25BGeFD2YTQMcPPWKxgx+Qjiekss0xfkSRc6dqn21ZN0E5zGFTg95VKtQZyK+YaoTPHJrbrwEz4al8HiihyLeR4QDnMq50H/ZMDD4vLLBShlSjMD41ZTwfBTDmLErI3TooNVJv9SOw4YxxlvJh08jvomR17L2K8qujJwizw+Y7kIjX", "tag": "I/39c4IQPvgaKq+qgtcWHBlafNv1OHPc6VOvRvq7yvY=", "iter": 600000}</script>
+<script>
+(function () {
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const enc = JSON.parse(document.getElementById('enc').textContent);
+  async function hmac(key, data) { return new Uint8Array(await crypto.subtle.sign('HMAC', key, data)); }
+  const STORE = 'wineryPriceKey';
+  const toB64 = u => btoa(String.fromCharCode(...u));
+  async function deriveBits(pass) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+    return new Uint8Array(await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: b64(enc.salt), iterations: enc.iter }, base, 512));
+  }
+  async function unlock(bits) {
+    const imp = k => crypto.subtle.importKey('raw', k, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const ek = await imp(bits.slice(0, 32)), mk = await imp(bits.slice(32));
+    const nonce = b64(enc.nonce), ct = b64(enc.ct), tag = b64(enc.tag);
+    const mac = await hmac(mk, new Uint8Array([...nonce, ...ct]));
+    if (mac.length !== tag.length || mac.some((v, i) => v !== tag[i])) return null;
+    const pt = new Uint8Array(ct.length);
+    for (let blk = 0; blk * 32 < ct.length; blk++) {
+      const ctr = new Uint8Array([...nonce, (blk >>> 24) & 255, (blk >>> 16) & 255, (blk >>> 8) & 255, blk & 255]);
+      const ks = await hmac(ek, ctr);
+      for (let j = 0; j < 32 && blk * 32 + j < ct.length; j++) pt[blk * 32 + j] = ct[blk * 32 + j] ^ ks[j];
+    }
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  const lock = document.getElementById('lock');
+  function show(map, remembered) {
+    document.querySelectorAll('.wn').forEach(el => {
+      const t = map[el.dataset.i]; if (t !== undefined) { el.textContent = t; el.classList.add('priced'); }
+    });
+    lock.innerHTML = remembered
+      ? '<span class="msg">Prices shown · remembered on this device</span> <button type="button" id="forget">Forget this device</button>'
+      : '<span class="msg">Prices shown (until you reload)</span>';
+    const f = document.getElementById('forget');
+    if (f) f.addEventListener('click', () => { localStorage.removeItem(STORE); location.reload(); });
+  }
+  lock.addEventListener('submit', async e => {
+    e.preventDefault();
+    const msg = document.getElementById('lockmsg');
+    if (!(window.crypto && crypto.subtle)) { msg.textContent = 'Open the site over https to unlock'; return; }
+    msg.textContent = 'Checking…';
+    let map = null, bits = null;
+    try { bits = await deriveBits(document.getElementById('pp').value); map = await unlock(bits); }
+    catch (err) { msg.textContent = 'Could not unlock'; return; }
+    if (!map) { msg.textContent = 'Wrong passphrase'; return; }
+    const remember = document.getElementById('remember').checked;
+    if (remember) localStorage.setItem(STORE, toB64(bits));
+    show(map, remember);
+  });
+  // Auto-unlock on a device that chose "Remember"
+  (async () => {
+    const saved = localStorage.getItem(STORE);
+    if (!saved || !(window.crypto && crypto.subtle)) return;
+    try { const map = await unlock(b64(saved)); if (map) show(map, true); else localStorage.removeItem(STORE); }
+    catch (err) { localStorage.removeItem(STORE); }
+  })();
+})();
+</script>
+</body>
+</html>
