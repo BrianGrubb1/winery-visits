@@ -30,7 +30,8 @@ nav a:hover { background:var(--blush); }
 nav input { font:15px Arial, sans-serif; padding:5px 10px; border:1px solid var(--wine); border-radius:999px; min-width:230px; flex:0 0 auto; }
 #qcount { font:13px Arial, sans-serif; color:var(--muted); align-self:center; white-space:nowrap; }
 #qcount:empty { display:none; }
-body.searching nav a { display:none; }
+body.searching nav a, body.searching .trip[data-label] { display:none; }
+.from { font:12px Arial, sans-serif; color:var(--wine); margin-bottom:2px; }
 .hidden { display:none !important; }
 .wines li.hit { background:#fff3b0; }
 .nomatch { text-align:center; font:15px Arial, sans-serif; color:var(--muted); margin:40px 0; }
@@ -81,7 +82,8 @@ footer { text-align:center; font:13px Arial, sans-serif; color:var(--muted); pad
 <p class="nomatch" id="nomatch" hidden>No visits match your search.</p>
 <main>
   <div class="legend"><span><i style="background:var(--red)"></i>Red</span><span><i style="background:var(--white)"></i>White</span><span><i style="background:var(--rose)"></i>Rosé / sparkling rosé</span></div>
-  <section class="trip" id="trip-0">
+  <section class="trip" id="results" hidden></section>
+  <section class="trip" id="trip-0" data-label="Dec 8-10, 2026 · Mid-week trip to burn vacation time">
   <header><h2>Mid-week trip to burn vacation time</h2><p class="meta">Dec 8-10, 2026 · 6 wineries + 2 hikes + 3 restaurants · 7 bottles</p></header>
   <article class="visit">
   <div class="when">Tue, Dec 8</div>
@@ -172,7 +174,7 @@ footer { text-align:center; font:13px Arial, sans-serif; color:var(--muted); pad
   </div>
   <div class="bought"></div>
 </article>
-</section><section class="trip" id="trip-1">
+</section><section class="trip" id="trip-1" data-label="Dec 4-7, 2025 · Brian&#x27;s Birthday">
   <header><h2>Brian&#x27;s Birthday</h2><p class="meta">Dec 4-7, 2025 · 13 wineries · 25 bottles</p></header>
   <article class="visit">
   <div class="when">Thu, Dec 4</div>
@@ -303,7 +305,7 @@ footer { text-align:center; font:13px Arial, sans-serif; color:var(--muted); pad
   </div>
   <div class="bought"></div>
 </article>
-</section><section class="trip" id="trip-2">
+</section><section class="trip" id="trip-2" data-label="Jul 4-6, 2024 · Kylie&#x27;s 21st b-day trip">
   <header><h2>Kylie&#x27;s 21st b-day trip</h2><p class="meta">Jul 4-6, 2024 · 10 wineries · 32 bottles</p></header>
   <article class="visit">
   <div class="when">Thu, Jul 4</div>
@@ -402,7 +404,7 @@ footer { text-align:center; font:13px Arial, sans-serif; color:var(--muted); pad
   </div>
   <div class="bought"><ul class="wines"><li class="white"><span class="qty"></span><span class="wn" data-i="46">2022 Tom&#x27;s Oak Chardonnay</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="47">2023 Sauvignon Blanc</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="48">2023 Albarino</span></li><li class="red"><span class="qty">2×</span><span class="wn" data-i="49">2020 Syrah</span></li><li class="red"><span class="qty">3×</span><span class="wn" data-i="50">2020 Nero d/Avola</span></li></ul><div class="btl">8 bottles</div></div>
 </article>
-</section><section class="trip" id="trip-3">
+</section><section class="trip" id="trip-3" data-label="Sep 9-11, 2022 · Paso with Tioni, Lisa, Kim and Kathy">
   <header><h2>Paso with Tioni, Lisa, Kim and Kathy</h2><p class="meta">Sep 9-11, 2022 · 7 wineries + 2 evening events · no purchases recorded</p></header>
   <article class="visit">
   <div class="when">Fri, Sep 9</div>
@@ -477,7 +479,7 @@ footer { text-align:center; font:13px Arial, sans-serif; color:var(--muted); pad
   </div>
   <div class="bought"></div>
 </article>
-</section><section class="trip" id="trip-4">
+</section><section class="trip" id="trip-4" data-label="Sep 17-19, 2021">
   <header><h2>Sep 17-19, 2021</h2><p class="meta">6 wineries · 30 bottles</p></header>
   <article class="visit">
   <div class="when">Fri, Sep 17</div>
@@ -536,7 +538,7 @@ footer { text-align:center; font:13px Arial, sans-serif; color:var(--muted); pad
   </div>
   <div class="bought"><ul class="wines"><li class="white"><span class="qty"></span><span class="wn" data-i="64">2020 Prioress (white)</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="65">2018 Editor</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="66">2018 Wilfred</span></li><li class="red"><span class="qty">3×</span><span class="wn" data-i="67">2018 Oblate</span></li><li class="red"><span class="qty">3×</span><span class="wn" data-i="68">2018 Monsignor</span></li><li class="red"><span class="qty">3×</span><span class="wn" data-i="69">2018 Laity</span></li></ul><div class="btl">12 bottles</div></div>
 </article>
-</section><section class="trip" id="trip-5">
+</section><section class="trip" id="trip-5" data-label="Mar 5-7, 2021">
   <header><h2>Mar 5-7, 2021</h2><p class="meta">9 wineries · 36 bottles</p></header>
   <article class="visit">
   <div class="when">Fri, Mar 5</div>
@@ -619,7 +621,7 @@ footer { text-align:center; font:13px Arial, sans-serif; color:var(--muted); pad
   </div>
   <div class="bought"><ul class="wines"><li class="white"><span class="qty">2×</span><span class="wn" data-i="94">2019 Chardonnay - Mistral Vineyard, Monterrey</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="95">2018 Zinfandel</span></li><li class="white"><span class="qty"></span><span class="wn" data-i="96">2019 Albarino - Huerhuero Vineyard</span></li></ul><div class="btl">4 bottles</div></div>
 </article>
-</section><section class="trip" id="trip-6">
+</section><section class="trip" id="trip-6" data-label="Dec 14-16, 2018">
   <header><h2>Dec 14-16, 2018</h2><p class="meta">10 wineries · 23 bottles</p></header>
   <article class="visit">
   <div class="when">Fri, Dec 14</div>
@@ -702,7 +704,7 @@ footer { text-align:center; font:13px Arial, sans-serif; color:var(--muted); pad
   </div>
   <div class="bought"><ul class="wines"><li class="red"><span class="qty"></span><span class="wn" data-i="116">2014 Fat Boy Zinfandel</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="117">2014 Blue Moon Reserve Zinfandel</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="118">2014 James Gang Reserve Zinfandel</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="119">2015 Midnight Magic Petite Sirah (From birthday dinner - sweet to start, moving to complex)</span></li></ul><div class="btl">4 bottles</div></div>
 </article>
-</section><section class="trip" id="trip-7">
+</section><section class="trip" id="trip-7" data-label="Dec 9-11, 2016 · Stayed in Cambria">
   <header><h2>Stayed in Cambria</h2><p class="meta">Dec 9-11, 2016 · 11 wineries · 23 bottles</p></header>
   <article class="visit">
   <div class="when">Fri, Dec 9</div>
@@ -793,7 +795,7 @@ footer { text-align:center; font:13px Arial, sans-serif; color:var(--muted); pad
   </div>
   <div class="bought"><ul class="wines"><li class="white"><span class="qty"></span><span class="wn" data-i="137">Reserve Chardonnay</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="138">Dusi Zinfandel</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="139">Fatboy Zin</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="140">Blue Moon Reserve Zin</span></li><li class="red"><span class="qty"></span><span class="wn" data-i="141">James Gang Reserve Primitivo</span></li></ul><div class="btl">5 bottles</div></div>
 </article>
-</section><section class="trip" id="trip-8">
+</section><section class="trip" id="trip-8" data-label="Mar 4-6, 2016 · First trip ever (Cambria)">
   <header><h2>First trip ever (Cambria)</h2><p class="meta">Mar 4-6, 2016 · 8 wineries · no purchases recorded</p></header>
   <article class="visit">
   <div class="when">Fri, Mar 4</div>
@@ -863,7 +865,7 @@ footer { text-align:center; font:13px Arial, sans-serif; color:var(--muted); pad
 </section>
 </main>
 <footer>Updated December 11, 2026<form class="lock" id="lock" autocomplete="off"><input type="password" id="pp" placeholder="Passphrase" aria-label="Passphrase"><label><input type="checkbox" id="remember" style="width:auto"> Remember on this device</label><button type="submit">Show prices</button><span class="msg" id="lockmsg"></span></form></footer>
-<script id="enc" type="application/json">{"salt": "8cUVkDgKl+hcrW9rgBsHQw==", "nonce": "MCq1Ztz6EfNLXYfJDyEEGw==", "ct": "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", "tag": "+ZxuzP4fIhPh2YfUHUcohClYBUyYwl2dtU/J8JcwAo4=", "iter": 600000}</script>
+<script id="enc" type="application/json">{"salt": "8cUVkDgKl+hcrW9rgBsHQw==", "nonce": "60wVYd7UJP5PgzRMf67JAg==", "ct": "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", "tag": "paegODi/O0vWSz37S/khbARiMLLFxHG6jFMwbKW1xQc=", "iter": 600000}</script>
 <script>
 (function () {
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -900,6 +902,7 @@ footer { text-align:center; font:13px Arial, sans-serif; color:var(--muted); pad
       : '<span class="msg">Prices shown (until you reload)</span>';
     const f = document.getElementById('forget');
     if (f) f.addEventListener('click', () => { localStorage.removeItem(STORE); location.reload(); });
+    if (window.rerunSearch) window.rerunSearch();  // refresh search copies so they show prices too
   }
   lock.addEventListener('submit', async e => {
     e.preventDefault();
@@ -928,26 +931,44 @@ footer { text-align:center; font:13px Arial, sans-serif; color:var(--muted); pad
   const q = document.getElementById('q'), count = document.getElementById('qcount'), none = document.getElementById('nomatch');
   // ignore accents and case, so "gewurz" finds "Gewürztraminer" and "rose" finds "Rosé"
   const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const results = document.getElementById('results');
+  // Results are copies of the matching visits, ranked: most matching wines first,
+  // then a match in the winery name, then notes/address only; ties stay newest first.
   function run() {
     const words = norm(q.value.trim()).split(/\s+/).filter(Boolean);
     document.body.classList.toggle('searching', words.length > 0);
-    let shown = 0;
-    document.querySelectorAll('.trip').forEach(trip => {
-      const head = norm(trip.querySelector('header').textContent);
-      let any = false;
-      trip.querySelectorAll('.visit').forEach(v => {
-        const text = head + ' ' + norm(v.textContent);
-        const ok = words.every(w => text.includes(w));
-        v.classList.toggle('hidden', !ok);
-        v.querySelectorAll('.wines li').forEach(li =>
-          li.classList.toggle('hit', ok && words.length > 0 && words.some(w => norm(li.textContent).includes(w))));
-        if (ok) { any = true; shown++; }
+    results.innerHTML = '';
+    const hits = [];
+    if (words.length) {
+      let order = 0;
+      document.querySelectorAll('.trip[data-label]').forEach(trip => {
+        const head = norm(trip.querySelector('header').textContent);
+        trip.querySelectorAll('.visit').forEach(v => {
+          order++;
+          if (!words.every(w => (head + ' ' + norm(v.textContent)).includes(w))) return;
+          const c = v.cloneNode(true);
+          let wineHits = 0;
+          c.querySelectorAll('.wines li').forEach(li => {
+            const t = norm(li.textContent);
+            const all = words.every(w => t.includes(w)), some = words.some(w => t.includes(w));
+            li.classList.toggle('hit', some);
+            wineHits += all ? 1 : some ? 0.5 : 0;
+          });
+          const placeHit = words.some(w => norm(v.querySelector('h3').textContent).includes(w));
+          const from = document.createElement('div');
+          from.className = 'from'; from.textContent = trip.dataset.label;
+          c.querySelector('.what').prepend(from);
+          hits.push({ c, score: wineHits * 10 + (placeHit ? 5 : 0), order });
+        });
       });
-      trip.classList.toggle('hidden', !any);
-    });
-    count.textContent = words.length ? shown + (shown === 1 ? ' visit' : ' visits') : '';
-    none.hidden = !(words.length && shown === 0);
+      hits.sort((a, b) => b.score - a.score || a.order - b.order);
+      hits.forEach(h => results.appendChild(h.c));
+    }
+    results.hidden = hits.length === 0;
+    count.textContent = words.length ? hits.length + (hits.length === 1 ? ' visit' : ' visits') : '';
+    none.hidden = !(words.length && hits.length === 0);
   }
+  window.rerunSearch = run;
   q.addEventListener('input', run);
   q.addEventListener('keydown', e => { if (e.key === 'Escape') { q.value = ''; run(); } });
 })();
